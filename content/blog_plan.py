@@ -50,7 +50,7 @@ POSTS = [
     ("III", "E-max for front teeth: why it looks natural, and what affects the price", "Why glass-ceramic veneers and caps look like real enamel near the gums, and what changes their price.", "topic"),
     ("III", "Direct composite veneers: a new smile in one visit", "How composite is layered and shaped on your own teeth, who it suits, and how long it lasts.", "topic"),
     ("III", "Caring for your veneers", "Daily habits, night guards and check-ups that keep veneers looking right for years.", "topic"),
-    ("III", "Case story: a veneer transformation", "One patient's journey from first visit to final smile, with their consent.", "doctor"),
+    ("III", "A veneer case, start to finish", "How a typical veneer smile comes together with Dr Parul, from the first visit to the final fitting.", "doctor"),
     # Chapter IV
     ("IV", "Pink aesthetics", "Why the gums matter as much as the teeth in a beautiful smile.", "topic"),
     ("IV", "The gummy smile", "What causes it and the range of treatments available.", "topic"),
