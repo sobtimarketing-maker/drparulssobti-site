@@ -5,10 +5,6 @@
 # Implants go to dentalimplantsdelhi.com; every other treatment goes to sobtidentalcare.com. No prices in new posts.
 # BEFORE DRAFTING ANY POST: read content/post-briefs.md (per-post briefs + internal link rule for cost pages).
 
-# HELD (Dr 30 Dec 2026: this site is cosmetic dentistry only, no facial aesthetics): these posts never publish
-# and are hidden from the journal list. New cosmetic topics for their dates go to Dr first (clinic marketing room plan).
-HELD = {53, 54, 55, 57, 58}
-
 START_DATE = "2026-10-21"  # first post; every later post is 2 days after the previous one
 
 CHAPTERS = [
