@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 sys.path.insert(0, str(ROOT / "content"))
-from blog_plan import CHAPTERS, POSTS, START_DATE  # noqa: E402  (content/blog_plan.py)
+from blog_plan import CHAPTERS, HELD, POSTS, START_DATE  # noqa: E402  (content/blog_plan.py)
 from price_pages import PRICE_PAGES, RAJOURI_FAQ  # noqa: E402  (content/price_pages.py)
 from videos import V as VIDEOS, obj as video_obj, card as video_card, CSS as VIDEO_CSS, JS as VIDEO_JS  # noqa: E402
 
@@ -187,8 +187,9 @@ def post_list():
             "slug": f"{n:02d}-" + "".join(c if c.isalnum() else "-" for c in title.lower()).strip("-").replace("--", "-"),
             "written": body_file.exists(),
             "approved": n in approved,
+            "held": n in HELD,
             "body": (body_file.read_text()
-                     if body_file.exists() and n in approved and start + dt.timedelta(days=2 * i) <= today else None),
+                     if n not in HELD and body_file.exists() and n in approved and start + dt.timedelta(days=2 * i) <= today else None),
         })
     return out
 
@@ -222,7 +223,7 @@ def schema(extra=None):
          "memberOf": {"@type": "Organization", "name": "Indian Dental Association"},
          "knowsLanguage": ["English", "Hindi"],
          "knowsAbout": ["Smile design", "Digital Smile Design", "Cosmetic dentistry", "Veneers", "Teeth whitening",
-                        "Composite bonding", "Gum contouring", "Facial aesthetics"],
+                        "Composite bonding", "Gum contouring"],
          "worksFor": {"@id": f"{SITE_URL}/#clinic"},
          "sameAs": [CLINIC_URL, INSTAGRAM, FACEBOOK, YOUTUBE]},
         {"@type": "WebSite", "@id": f"{SITE_URL}/#website", "url": SITE_URL + "/", "name": "Dr Parul Sharma Sobti",
@@ -338,7 +339,7 @@ def family(root):
     <a class="card" href="{PUSHKAR_URL}"><span class="label">Doctor</span><h3>Dr Pushkar Sobti</h3>
       <p class="muted">Implant surgeon: digital implantology and full-mouth rehabilitation.</p></a>
     <div class="card here"><span class="label">You are here</span><h3>Dr Parul Sharma Sobti</h3>
-      <p class="muted">Smile design, dental and facial aesthetics, and the Smile Journal.</p></div>
+      <p class="muted">Smile design, veneers, whitening and the Smile Journal.</p></div>
   </div>
 </div></section>"""
 
@@ -385,7 +386,7 @@ def page_home(posts):
     cards = "".join(card(p) for p in upcoming)
     return f"""<section class="hero"><div class="wrap">
   <div class="hero-copy">
-    <span class="label">Smile design · Dental &amp; facial aesthetics</span>
+    <span class="label">Smile design · Cosmetic dentistry</span>
     <h1>Smiles designed around <em>your face</em>, not a catalogue.</h1>
     <p>Dr Parul Sharma Sobti plans every smile from the face inwards: proportion, colour, gums and lips, before a single tooth is touched.</p>
     <div class="hero-actions"><a class="btn" href="#appointment">Book an appointment</a>
@@ -417,9 +418,9 @@ def page_home(posts):
     <div class="card"><span class="label">Smile designing</span><h3>Planned before it's made</h3>
       <p class="muted">Digital smile design, photographs and a trial smile in your mouth so you approve the result first. <a href="smile-makeover-delhi.html">How a smile makeover works</a>.</p></div>
     <div class="card"><span class="label">Dental cosmetics</span><h3>Whitening to veneers</h3>
-      <p class="muted">Whitening, bonding, contouring, veneers, ceramic crowns, gum contouring and clear aligners.</p></div>
-    <div class="card"><span class="label">Facial aesthetics</span><h3>The frame around the smile</h3>
-      <p class="muted">Lip balance, smile lines and facial harmony, planned by a dentist who knows the muscles of the face.</p></div>
+      <p class="muted">Whitening, bonding, contouring, veneers, ceramic crowns, gum contouring and clear aligners. <a href="veneers.html">Veneers in Delhi</a>.</p></div>
+    <div class="card"><span class="label">Teeth whitening</span><h3>Lifting stains safely</h3>
+      <p class="muted">In-clinic and take-home whitening for natural teeth, after a check of the stains, any sensitivity and existing fillings or crowns. <a href="teeth-whitening-cost-delhi.html">Teeth whitening in Delhi</a>.</p></div>
   </div>
   <p style="margin-top:28px"><a href="treatments.html">See all treatments →</a></p>
 </div></section>
@@ -592,10 +593,6 @@ TREATMENTS = [
     ("Gums", "The frame of the smile.", [
         ("Gum contouring", "Reshaping uneven or excess gum for a balanced gum line.", "1 visit"),
         ("Gummy smile treatment", "Gum, lip or bone procedures depending on the cause.", "Varies"),
-    ]),
-    ("Facial aesthetics", "Balancing the face around the smile.", [
-        ("Anti-wrinkle injections", "Softening frown lines, crow's feet and an over-active upper lip.", "1 visit"),
-        ("Dermal fillers", "Lip enhancement and smile-line softening with hyaluronic acid fillers.", "1 visit"),
     ]),
 ]
 
@@ -917,7 +914,7 @@ def page_blog(posts):
     chapters = []
     for num, name, desc in CHAPTERS:
         items = []
-        for p in [p for p in posts if p["chapter"] == num]:
+        for p in [p for p in posts if p["chapter"] == num and not p["held"]]:
             title = (f'<a href="blog/{p["slug"]}.html">{esc(p["title"])}</a>' if p["body"]
                      else f'<span class="title">{esc(p["title"])}</span>')
             tag = '<span class="doc">Dr Parul</span>' if p["kind"] == "doctor" else ""
@@ -940,7 +937,7 @@ def page_post(p, posts):
     next_p = posts[p["n"]] if p["n"] < len(posts) else None
 
     def link(q, cls, label):
-        if not q:
+        if not q or q["held"]:
             return "<div></div>"
         inner = f'<span class="label">{label}</span><b>{esc(q["title"])}</b>'
         if q["body"]:
@@ -1110,7 +1107,7 @@ def build(out, preview=False):
         ("index.html", "Cosmetic Dentist in Rajouri Garden, Delhi | Dr Parul Sharma Sobti", "Dr Parul Sharma Sobti is a cosmetic dentist in Rajouri Garden, New Delhi. Veneers, whitening, bonding and smile makeovers planned around your face. 500+ smile designs.", page_home(posts)),
         ("about.html", "About Dr Parul Sharma Sobti, Cosmetic Dentist in Delhi", "Dr Parul Sharma Sobti (BDS), Digital Smile Designer at Dr Sobti's Dental Care, Rajouri Garden: her training, approach and 500+ smile designs since 2009.", page_about()),
         ("clinic.html", "Dr Sobti's Dental Care, Rajouri Garden, Delhi", "Inside Dr Sobti's Dental Care in Rajouri Garden, New Delhi: the team, your first visit, hygiene and sterilisation standards.", page_clinic()),
-        ("treatments.html", "Veneers, Teeth Whitening & Smile Makeover in Delhi | Dr Parul", "Smile design, direct and indirect veneers, teeth whitening, composite bonding, gum contouring and facial aesthetics with Dr Parul Sharma Sobti in Rajouri Garden, Delhi.", page_treatments()),
+        ("treatments.html", "Veneers, Teeth Whitening & Smile Makeover in Delhi | Dr Parul", "Smile design, direct and indirect veneers, teeth whitening, composite bonding and gum contouring with Dr Parul Sharma Sobti in Rajouri Garden, Delhi.", page_treatments()),
         ("technology.html", "Digital Smile Design & Dental Technology in Delhi | Dr Parul", "Digital Smile Design, dental microscopes, CBCT and digital X-rays at Dr Sobti's Dental Care, Rajouri Garden, Delhi, and how they make cosmetic work precise.", page_technology()),
         ("blog.html", "Smile Journal: Cosmetic Dentistry Blog | Dr Parul Sharma Sobti", "A 60-part blog on smile design by Delhi cosmetic dentist Dr Parul Sharma Sobti, from the basics of a smile to veneers, aligners and facial harmony.", page_blog(posts)),
         ("visit.html", "Book a Smile Consultation in Rajouri Garden | Dr Parul Sobti", "Book a smile consultation with Dr Parul Sharma Sobti at Dr Sobti's Dental Care, Rajouri Garden, New Delhi. Open 7 days, 10 am to 7 pm. WhatsApp +91 80767 77307.", page_visit()),
@@ -1205,7 +1202,7 @@ def export_calendar(posts):
         w.writerow(["post", "publish_date", "chapter", "chapter_name", "title", "summary", "type", "status"])
         for p in posts:
             w.writerow([p["n"], p["date"].isoformat(), p["chapter"], names[p["chapter"]], p["title"], p["summary"],
-                        "About Dr Parul" if p["kind"] == "doctor" else "Topic", "Live" if p["body"] else ("Approved" if p["approved"] else "Awaiting approval" if p["written"] else "Planned")])
+                        "About Dr Parul" if p["kind"] == "doctor" else "Topic", "Live" if p["body"] else "Held" if p["held"] else ("Approved" if p["approved"] else "Awaiting approval" if p["written"] else "Planned")])
 
 
 if __name__ == "__main__":
