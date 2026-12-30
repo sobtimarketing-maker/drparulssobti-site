@@ -5,6 +5,11 @@
 # Implants go to dentalimplantsdelhi.com; every other treatment goes to sobtidentalcare.com. No prices in new posts.
 # BEFORE DRAFTING ANY POST: read content/post-briefs.md (per-post briefs + internal link rule for cost pages).
 
+# HELD (Dr 30 Dec 2026, agreed in the clinic marketing room): this site is cosmetic only, nothing on the face.
+# These posts never publish and are left off the Smile Journal list, even if written and approved.
+# Their dates stay empty until new cosmetic topics are approved for them.
+HELD = {53, 54, 55, 57, 58}
+
 START_DATE = "2026-10-21"  # first post; every later post is 2 days after the previous one
 
 CHAPTERS = [

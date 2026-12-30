@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 sys.path.insert(0, str(ROOT / "content"))
-from blog_plan import CHAPTERS, POSTS, START_DATE  # noqa: E402  (content/blog_plan.py)
+from blog_plan import CHAPTERS, HELD, POSTS, START_DATE  # noqa: E402  (content/blog_plan.py)
 from price_pages import PRICE_PAGES, RAJOURI_FAQ  # noqa: E402  (content/price_pages.py)
 from videos import V as VIDEOS, obj as video_obj, card as video_card, CSS as VIDEO_CSS, JS as VIDEO_JS  # noqa: E402
 
@@ -187,8 +187,9 @@ def post_list():
             "slug": f"{n:02d}-" + "".join(c if c.isalnum() else "-" for c in title.lower()).strip("-").replace("--", "-"),
             "written": body_file.exists(),
             "approved": n in approved,
+            "held": n in HELD,
             "body": (body_file.read_text()
-                     if body_file.exists() and n in approved and start + dt.timedelta(days=2 * i) <= today else None),
+                     if body_file.exists() and n in approved and n not in HELD and start + dt.timedelta(days=2 * i) <= today else None),
         })
     return out
 
@@ -917,7 +918,7 @@ def page_blog(posts):
     chapters = []
     for num, name, desc in CHAPTERS:
         items = []
-        for p in [p for p in posts if p["chapter"] == num]:
+        for p in [p for p in posts if p["chapter"] == num and not p["held"]]:
             title = (f'<a href="blog/{p["slug"]}.html">{esc(p["title"])}</a>' if p["body"]
                      else f'<span class="title">{esc(p["title"])}</span>')
             tag = '<span class="doc">Dr Parul</span>' if p["kind"] == "doctor" else ""
@@ -936,8 +937,9 @@ def page_blog(posts):
 
 def page_post(p, posts):
     ch = next(c for c in CHAPTERS if c[0] == p["chapter"])
-    prev_p = posts[p["n"] - 2] if p["n"] > 1 else None
-    next_p = posts[p["n"]] if p["n"] < len(posts) else None
+    shown = [q for q in posts if not q["held"]]
+    prev_p = next((q for q in reversed(shown) if q["n"] < p["n"]), None)
+    next_p = next((q for q in shown if q["n"] > p["n"]), None)
 
     def link(q, cls, label):
         if not q:
@@ -1205,7 +1207,7 @@ def export_calendar(posts):
         w.writerow(["post", "publish_date", "chapter", "chapter_name", "title", "summary", "type", "status"])
         for p in posts:
             w.writerow([p["n"], p["date"].isoformat(), p["chapter"], names[p["chapter"]], p["title"], p["summary"],
-                        "About Dr Parul" if p["kind"] == "doctor" else "Topic", "Live" if p["body"] else ("Approved" if p["approved"] else "Awaiting approval" if p["written"] else "Planned")])
+                        "About Dr Parul" if p["kind"] == "doctor" else "Topic", "Live" if p["body"] else "Held" if p["held"] else ("Approved" if p["approved"] else "Awaiting approval" if p["written"] else "Planned")])
 
 
 if __name__ == "__main__":
