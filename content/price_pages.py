@@ -97,7 +97,7 @@ PRICE_PAGES = [
             ("How much does teeth whitening cost in Delhi?",
              "At Dr Sobti's Dental Care in Rajouri Garden, in-clinic whitening starts from ₹8,000, depending on your case. Take-home kits are priced after a check-up."),
             ("Where can I get teeth whitening in Delhi on a weekend?",
-             "Our Rajouri Garden clinic is open 7 days, 10 am to 7 pm, so a whitening visit can be booked on a Saturday or Sunday. Call 80767 77307."),
+             "Our Rajouri Garden clinic is open 7 days, 10 am to 7 pm, so a whitening visit can be booked on a Saturday or Sunday. Call 87449 85976."),
             ("How many shades whiter will my teeth get?",
              "It depends on your teeth. Dr Parul will tell you what to expect after looking at them."),
             ("Does whitening work on crowns or fillings?",
